@@ -40,8 +40,8 @@ const el = {
   lista: document.getElementById("lista"),
 };
 
-const reais = (v) => v === 0 ? "Grátis" : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const precoFinal = (j) => j.preco * (1 - j.desconto / 100);
+const reais = (v) => v === null ? "Indisponível" : v === 0 ? "Grátis" : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const precoFinal = (j) => j.preco === null ? null : j.preco * (1 - j.desconto / 100);
 const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 async function carregarJogos() {
