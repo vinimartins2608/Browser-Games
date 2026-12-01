@@ -19,6 +19,9 @@ def criar_tabela():
             desconto INTEGER DEFAULT 0,
             imagem TEXT,
             status TEXT DEFAULT 'ativo',
+            lancamento TEXT,
+            desenvolvedora TEXT,
+            nota INTEGER,
             atualizado_em TEXT
         )
     """)
@@ -28,15 +31,15 @@ def criar_tabela():
 def salvar_jogo(jogo):
     con = conectar()
     con.execute("""
-        INSERT INTO jogos (id, nome, genero, preco, desconto, imagem, status, atualizado_em)
-        VALUES (:id, :nome, :genero, :preco, :desconto, :imagem, :status, datetime('now'))
+        INSERT INTO jogos (id, nome, genero, preco, desconto, imagem, status,
+                           lancamento, desenvolvedora, nota, atualizado_em)
+        VALUES (:id, :nome, :genero, :preco, :desconto, :imagem, :status,
+                :lancamento, :desenvolvedora, :nota, datetime('now'))
         ON CONFLICT(id) DO UPDATE SET
-            nome = excluded.nome,
-            genero = excluded.genero,
-            preco = excluded.preco,
-            desconto = excluded.desconto,
-            imagem = excluded.imagem,
-            status = excluded.status,
+            nome = excluded.nome, genero = excluded.genero, preco = excluded.preco,
+            desconto = excluded.desconto, imagem = excluded.imagem,
+            status = excluded.status, lancamento = excluded.lancamento,
+            desenvolvedora = excluded.desenvolvedora, nota = excluded.nota,
             atualizado_em = datetime('now')
     """, jogo)
     con.commit()
@@ -44,8 +47,10 @@ def salvar_jogo(jogo):
 
 def ler_jogos():
     con = conectar()
-    linhas = con.execute(
-        "SELECT id, nome, genero, preco, desconto, imagem, status FROM jogos ORDER BY nome"
-    ).fetchall()
+    linhas = con.execute("""
+        SELECT id, nome, genero, preco, desconto, imagem, status,
+               lancamento, desenvolvedora, nota
+        FROM jogos ORDER BY nome
+    """).fetchall()
     con.close()
     return [dict(l) for l in linhas]

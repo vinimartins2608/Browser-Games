@@ -89,25 +89,24 @@ function filtrar() {
 }
 
 function criarCard(j) {
-  const cor = CORES_CAPA[j.id % CORES_CAPA.length];
-  const iniciais = j.nome.split(" ").slice(0, 2).map((p) => p[0]).join("");
   const card = document.createElement("article");
   card.className = "card";
+  const temDesc = j.preco !== null && j.desconto > 0;
   card.innerHTML = `
-    <div class="capa" style="background:${cor}">
-      <span>${iniciais}</span>
-      ${j.desconto > 0 ? `<span class="selo">-${j.desconto}%</span>` : ""}
-    </div>
+    <div class="capa"><img loading="lazy" alt="">${temDesc ? `<span class="selo">-${j.desconto}%</span>` : ""}</div>
     <div class="corpo">
       <h3></h3>
       <p class="genero-txt"></p>
       <span class="status ${j.status}">${STATUS_TEXTO[j.status] || j.status}</span>
       <div class="preco">
         <strong>${reais(precoFinal(j))}</strong>
-        ${j.desconto > 0 ? `<s>${reais(j.preco)}</s>` : ""}
+        ${temDesc ? `<s>${reais(j.preco)}</s>` : ""}
       </div>
     </div>`;
-  // textContent evita injetar HTML vindo da API
+  const img = card.querySelector("img");
+  img.alt = "Capa de " + j.nome;
+  img.onerror = () => img.remove();
+  if (j.imagem) img.src = j.imagem; else img.remove();
   card.querySelector("h3").textContent = j.nome;
   card.querySelector(".genero-txt").textContent = j.genero;
   return card;
@@ -121,15 +120,43 @@ function desenhar() {
     el.lista.innerHTML = `<p class="vazio">Nenhum jogo encontrado. Tente outro nome ou limpe os filtros.</p>`;
     return;
   }
-  resultado.forEach((j) => el.lista.appendChild(criarCard(j)));
+  resultado.forEach((j, i) => {
+    const c = criarCard(j);
+    c.style.setProperty("--i", Math.min(i, 10));
+    el.lista.appendChild(c);
+  });
 }
 
 el.form.addEventListener("submit", (e) => { e.preventDefault(); desenhar(); });
 el.busca.addEventListener("input", desenhar);
 [el.status, el.ordem, el.soDesconto].forEach((c) => c.addEventListener("change", desenhar));
 
+const API_CUR = API_URL ? API_URL.replace("/jogos", "/curiosidade") : null;
+
+async function mostrarCuriosidade() {
+  if (!API_CUR) return;
+  try {
+    const r = await fetch(API_CUR);
+    if (!r.ok) return;
+    const c = await r.json();
+    const box = document.getElementById("curiosidade");
+    const img = document.getElementById("cur-img");
+    if (c.imagem) img.src = c.imagem;
+    img.hidden = !c.imagem;
+    document.getElementById("cur-texto").textContent = c.texto;
+    box.hidden = false;
+    box.classList.remove("troca");
+    void box.offsetWidth; // reinicia a animação
+    box.classList.add("troca");
+  } catch (e) {
+    console.error(e);
+  }
+}
+document.getElementById("cur-outra").addEventListener("click", mostrarCuriosidade);
+
 (async function iniciar() {
   jogos = await carregarJogos();
   montarGeneros();
   desenhar();
-})();
+  mostrarCuriosidade();   // <- adicione esta linha
+})()
