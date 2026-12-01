@@ -109,6 +109,12 @@ function criarCard(j) {
   if (j.imagem) img.src = j.imagem; else img.remove();
   card.querySelector("h3").textContent = j.nome;
   card.querySelector(".genero-txt").textContent = j.genero;
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.addEventListener("click", () => abrirModal(j));
+  card.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirModal(j); }
+  });
   return card;
 }
 
@@ -154,9 +160,74 @@ async function mostrarCuriosidade() {
 }
 document.getElementById("cur-outra").addEventListener("click", mostrarCuriosidade);
 
+const API_DEST = API_URL ? API_URL.replace("/jogos", "/destaque") : null;
+
+async function mostrarDestaque() {
+  if (!API_DEST) return;
+  try {
+    const r = await fetch(API_DEST);
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j) return;
+    const img = document.getElementById("dest-img");
+    img.src = j.imagem || "";
+    img.alt = "Capa de " + j.nome;
+    img.hidden = !j.imagem;
+    const temDesc = j.preco !== null && j.desconto > 0;
+    document.getElementById("dest-nome").textContent = j.nome;
+    document.getElementById("dest-meta").textContent =
+      j.genero + " · " + (STATUS_TEXTO[j.status] || j.status) + (temDesc ? ` · -${j.desconto}%` : "");
+    document.getElementById("dest-preco").textContent = reais(precoFinal(j));
+    document.getElementById("dest-antigo").textContent = temDesc ? reais(j.preco) : "";
+    document.getElementById("destaque").onclick = () => abrirModal(j);
+    document.getElementById("destaque").hidden = false;
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+const modal = document.getElementById("modal");
+
+function abrirModal(j) {
+  const img = document.getElementById("m-img");
+  img.src = j.imagem || "";
+  img.hidden = !j.imagem;
+  img.alt = "Capa de " + j.nome;
+  document.getElementById("m-nome").textContent = j.nome;
+  document.getElementById("m-generos").textContent = j.generos || j.genero;
+  document.getElementById("m-resumo").textContent =
+    j.resumo || "Ainda não temos um resumo para este jogo.";
+
+  const temDesc = j.preco !== null && j.desconto > 0;
+  const linhas = [
+    ["Preço", reais(precoFinal(j)) + (temDesc ? ` (-${j.desconto}%)` : "")],
+    ["Status", STATUS_TEXTO[j.status] || j.status],
+    ["Desenvolvedora", j.desenvolvedora],
+    ["Lançamento", j.lancamento],
+    ["Nota no Metacritic", j.nota],
+  ].filter(([, v]) => v);
+
+  const ul = document.getElementById("m-info");
+  ul.innerHTML = "";
+  linhas.forEach(([k, v]) => {
+    const li = document.createElement("li");
+    const b = document.createElement("b");
+    b.textContent = k + ": ";
+    li.append(b, String(v));
+    ul.appendChild(li);
+  });
+
+  document.getElementById("m-link").href = "https://store.steampowered.com/app/" + j.id + "/";
+  modal.showModal();
+}
+
+document.getElementById("m-fechar").addEventListener("click", () => modal.close());
+modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+
 (async function iniciar() {
   jogos = await carregarJogos();
   montarGeneros();
   desenhar();
-  mostrarCuriosidade();   // <- adicione esta linha
+  mostrarCuriosidade(); 
+  mostrarDestaque();     
 })()

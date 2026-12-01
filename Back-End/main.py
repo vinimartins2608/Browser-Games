@@ -1,12 +1,36 @@
+import asyncio
 import random
+import time
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from banco import criar_tabela, ler_jogos
+from banco import criar_tabela, ler_jogos, ler_config
+from atualizar import atualizar_tudo, atualizar_precos
 
 criar_tabela()
-app = FastAPI(title="Browser Games API")
 
-# Permite que o front-end (Live Server) converse com a API
+async def rotina():
+    """Roda em segundo plano: preços a cada hora, tudo a cada 24 horas."""
+    await asyncio.sleep(10)
+    while True:
+        try:
+            ultima = ler_config("ultima_completa")
+            if not ultima or time.time() - float(ultima) > 24 * 3600:
+                await asyncio.to_thread(atualizar_tudo)
+            else:
+                await asyncio.to_thread(atualizar_precos)
+        except Exception as erro:
+            print("Erro na atualização automática:", erro)
+        await asyncio.sleep(3600)
+
+@asynccontextmanager
+async def lifespan(app):
+    tarefa = asyncio.create_task(rotina())
+    yield
+    tarefa.cancel()
+
+app = FastAPI(title="Browser Games API", lifespan=lifespan)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5500", "http://localhost:5500"],
@@ -17,6 +41,13 @@ app.add_middleware(
 @app.get("/api/jogos")
 def listar_jogos():
     return ler_jogos()
+
+@app.get("/api/destaque")
+def destaque():
+    id_ = ler_config("destaque")
+    if not id_:
+        return None
+    return next((j for j in ler_jogos() if str(j["id"]) == id_), None)
 
 def brl(v):
     return f"R$ {v:.2f}".replace(".", ",")

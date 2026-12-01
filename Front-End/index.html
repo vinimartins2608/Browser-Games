@@ -25,6 +25,16 @@
         </svg>
       </button>
     </form>
+    
+    <section class="destaque" id="destaque" hidden>
+      <img id="dest-img" alt="">
+      <div>
+        <p class="dest-selo">DESTAQUE DA SEMANA · JOGO MAIS ADQUIRIDO!</p>
+        <h2 id="dest-nome"></h2>
+        <p id="dest-meta"></p>
+        <div class="preco"><strong id="dest-preco"></strong><s id="dest-antigo"></s></div>
+      </div>
+    </section>
 
     <aside class="curiosidade" id="curiosidade" hidden>
       <img id="cur-img" alt="">
@@ -63,6 +73,17 @@
   </main>
 
   <footer class="rodape">Browser Games · projeto em desenvolvimento</footer>
+  <dialog id="modal" class="modal" aria-labelledby="m-nome">
+    <button type="button" class="m-fechar" id="m-fechar" aria-label="Fechar">×</button>
+    <img id="m-img" alt="">
+    <div class="m-corpo">
+      <h2 id="m-nome"></h2>
+      <p class="m-generos" id="m-generos"></p>
+      <p id="m-resumo"></p>
+      <ul class="m-info" id="m-info"></ul>
+      <a id="m-link" href="#" target="_blank" rel="noopener">Ver na Steam</a>
+    </div>
+  </dialog>
   <script src="script.js"></script>
 </body>
 </html>
