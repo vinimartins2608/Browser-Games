@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="#">Browser<span>Games</span></a>
+    <p class="lema">Preço, desconto e status de jogos de navegador.</p>
+  </header>
+
+  <main>
+    <form class="busca" role="search" id="form-busca">
+      <label for="campo-busca" class="sr-only">Buscar jogo pelo nome</label>
+      <input id="campo-busca" type="search" placeholder="Digite o nome do jogo" autocomplete="off">
+      <button type="submit" aria-label="Buscar">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>
+        </svg>
+      </button>
+    </form>
+
+    <section class="filtros" aria-label="Filtros">
+      <div class="generos" id="generos" role="group" aria-label="Gênero"></div>
+      <div class="opcoes">
+        <label>Status
+          <select id="filtro-status">
+            <option value="">Todos</option>
+            <option value="ativo">Ativo</option>
+            <option value="atualizacoes">Recebe atualizações</option>
+            <option value="desativado">Desativado</option>
+          </select>
+        </label>
+        <label>Ordenar por
+          <select id="ordem">
+            <option value="nome">Nome</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+            <option value="desconto">Maior desconto</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="so-desconto"> Só com desconto</label>
+      </div>
+    </section>
+
+    <p class="contagem" id="contagem" aria-live="polite"></p>
+    <section class="lista" id="lista"></section>
+  </main>
+
+  <footer class="rodape">Browser Games · projeto em desenvolvimento</footer>
+  <script src="script.js"></script>
+</body>
+</html>
