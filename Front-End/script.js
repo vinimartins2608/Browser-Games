@@ -3,7 +3,7 @@
 // Quando o back-end Python estiver pronto, coloque a URL aqui.
 // Enquanto for null, o site usa os dados de exemplo abaixo.
 // ============================================================
-const API_URL = null; // exemplo futuro: "http://127.0.0.1:8000/api/jogos"
+const API_URL = "http://127.0.0.1:8000/api/jogos";
 
 // Dados de exemplo (fictícios). O back-end deve devolver o mesmo formato:
 // { id, nome, genero, preco, desconto, status }
